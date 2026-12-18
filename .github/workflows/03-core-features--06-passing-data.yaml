@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     outputs:
-      foo: ${{ steps.generate-foo.outputs.foo }}
+      foo: ${{ steps.generate-foo.outputs.FOO }}
     steps:
       - name: Generate and export foo
         id: generate-foo
@@ -15,15 +15,15 @@ jobs:
           foo=bar
 
           # 1) Step output (for job output)
-          echo "foo=${foo}" >> "$GITHUB_OUTPUT"
+          echo "foo=${foo}" >> "$GITHUB_ENV"
 
           # 2) Job-scoped environment variable
-          echo "FOO=${foo}" >> "$GITHUB_ENV"
+          echo "FOO=${foo}" >> "$GITHUB_OUTPUT"
 
       - name: Inspect values inside producer
         run: |
           echo "FOO (set via GITHUB_ENV):   $FOO"
-          echo "foo (step output):          ${{ steps.generate-foo.outputs.foo }}"
+          echo "foo (step output):          ${{ steps.generate-foo.outputs.FOO }}"
 
   consumer:
     runs-on: ubuntu-24.04
@@ -31,5 +31,5 @@ jobs:
     steps:
       - name: Inspect values inside consumer (note FOO is unset)
         run: |
-          echo "Value from producer:        ${{ needs.producer.outputs.foo }}"
+          echo "Value from producer:        ${{ needs.producer.outputs.FOO }}"
           echo "FOO in consumer:            ${FOO:-<UNSET>}"
